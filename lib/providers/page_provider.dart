@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 final selectedIndexProvider = StateProvider<int>((ref) => 0);
+final programmaticNavTargetProvider = StateProvider<int?>((ref) => null);
 final pageControllerProvider = Provider((ref) => PageController());
 
 final selectedIndexOnboardingProvider = StateProvider<int>((ref) => 0);

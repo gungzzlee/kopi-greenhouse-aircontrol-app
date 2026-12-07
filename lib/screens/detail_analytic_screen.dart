@@ -1,14 +1,13 @@
 import 'dart:ui';
-import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:iqacs/constants/api_constant.dart';
 import 'package:iqacs/models/model_data_predict.dart';
 
 import 'package:iqacs/providers/diagnosa_provider.dart';
 import 'package:iqacs/providers/forgot_password_provider.dart';
+import 'package:iqacs/widgets/gemini_markdown_view.dart';
 import 'package:shimmer/shimmer.dart';
 
 class DetailAnalyticScreen extends ConsumerStatefulWidget {
@@ -80,7 +79,7 @@ class _DetailAnalyticScreenState extends ConsumerState<DetailAnalyticScreen> {
                           width: 50,
                           height: 50,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
+                            color: Colors.white.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: ClipRRect(
@@ -90,7 +89,7 @@ class _DetailAnalyticScreenState extends ConsumerState<DetailAnalyticScreen> {
                                   ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
                               child: Container(
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.2),
+                                  color: Colors.white.withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Padding(
@@ -119,145 +118,19 @@ class _DetailAnalyticScreenState extends ConsumerState<DetailAnalyticScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                // todo: title
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    getResultDiagnosaHandle.when(
-                      data: (data) {
-                        if (data is SuccessResponsePredict) {
-                          logger.d(data.data.diagnosa);
-                          final diagnosaCapitalized = data.data.diagnosa
-                              .split(' ')
-                              .map((word) => word.isNotEmpty
-                                  ? '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}'
-                                  : word)
-                              .join(' ');
-
-                          return Text(
-                            "(${data.data.id}) $diagnosaCapitalized",
-                            style: GoogleFonts.poppins(
-                              color: const Color(0xFF171717),
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          );
-                        } else if (data is ErrorResponsePredict) {
-                          return const Text('Default Text!');
-                        } else {
-                          return const Text('Unknown Data');
-                        }
-                      },
-                      error: (error, stackTrace) => Text(error.toString()),
-                      loading: () => Shimmer.fromColors(
-                        baseColor: Colors.grey[300]!,
-                        highlightColor: Colors.grey[100]!,
-                        child: Container(
-                          width: 50,
-                          height: 20,
-                          decoration: BoxDecoration(
-                              borderRadius:
-                                  const BorderRadius.all(Radius.circular(100)),
-                              color: Colors.grey[300]),
-                        ),
-                      ),
-                    ),
-                    getResultDiagnosaHandle.when(
-                      data: (data) {
-                        if (data is SuccessResponsePredict) {
-                          logger.d(data.data.diagnosa);
-
-                          // Mengubah nilai akurasi menjadi double dan format menjadi persentase
-                          final akurasiDouble = double.tryParse(
-                                  data.data.keakuratan.replaceAll('%', '')) ??
-                              0.0;
-                          final akurasiFormatted =
-                              '${akurasiDouble.toStringAsFixed(2)}%'; // Mengatur menjadi 2 desimal
-
-                          return Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFBFFA01),
-                              borderRadius: BorderRadius.circular(100),
-                            ),
-                            child: Text(
-                              "Akurasi: $akurasiFormatted",
-                              style: GoogleFonts.poppins(
-                                color: const Color(0xFF171717),
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          );
-                        } else if (data is ErrorResponsePredict) {
-                          return const Text('Default Text!');
-                        } else {
-                          return const Text('Unknown Data');
-                        }
-                      },
-                      error: (error, stackTrace) => Text(error.toString()),
-                      loading: () => Shimmer.fromColors(
-                        baseColor: Colors.grey[300]!,
-                        highlightColor: Colors.grey[100]!,
-                        child: Container(
-                          width: 30,
-                          height: 20,
-                          decoration: BoxDecoration(
-                              borderRadius:
-                                  const BorderRadius.all(Radius.circular(100)),
-                              color: Colors.grey[300]),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                // todo: deskripsi analisis
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
+                DiagnosaResultHeader(diagnosaAsync: getResultDiagnosaHandle),
+                const SizedBox(height: 12),
                 getResultDiagnosaHandle.when(
                   data: (data) {
                     if (data is SuccessResponsePredict) {
-                      final animationNotifier =
-                          ref.read(loadingProvider.notifier);
-                      final isAnimationFinished = ref.watch(loadingProvider);
-                      return isAnimationFinished
-                          ? GptMarkdown(
-                              '''${data.data.deskripsi}''',
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontWeight: FontWeight.normal,
-                                fontSize: 14,
-                              ),
-                            )
-                          : AnimatedTextKit(
-                              totalRepeatCount: 1,
-                              animatedTexts: [
-                                TypewriterAnimatedText(
-                                  "${data.data.deskripsi}",
-                                  textStyle: const TextStyle(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.normal,
-                                    fontSize: 14,
-                                  ),
-                                  speed: const Duration(milliseconds: 7),
-                                ),
-                              ],
-                              onFinished: () {
-                                animationNotifier.state = true;
-                                WidgetsBinding.instance
-                                    .addPostFrameCallback((_) {
-                                  _scrollController.animateTo(
-                                    _scrollController.position.maxScrollExtent,
-                                    duration: const Duration(milliseconds: 300),
-                                    curve: Curves.easeOut,
-                                  );
-                                });
-                              },
-                            );
+                      return GeminiMarkdownView(
+                        markdown: data.data.deskripsi ?? '',
+                      );
                     } else if (data is ErrorResponsePredict) {
-                      return const Text('Default Text!');
+                      return const Text('Gagal memuat deskripsi diagnosa.');
                     } else {
-                      return const Text('Unknown Data');
+                      return const Text('Data diagnosa tidak dikenali.');
                     }
                   },
                   error: (error, stackTrace) => Center(

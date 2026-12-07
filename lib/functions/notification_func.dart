@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:iqacs/widgets/iqacs_icons.dart';
 
 void showNotificationSpraying(BuildContext context, bool isSwitchOn) {
   OverlayEntry overlayEntry;
@@ -26,24 +27,43 @@ void showNotificationSpraying(BuildContext context, bool isSwitchOn) {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isSwitchOn ? const Color(0xFF171717) : Colors.red,
-              borderRadius: BorderRadius.circular(12),
+              color: const Color(0xFF0D1D12),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isSwitchOn
+                    ? const Color(0xFF223828)
+                    : const Color(0xFF7F1D1D),
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
+                  color: const Color(0xFF0D1D12).withValues(alpha: 0.25),
                   spreadRadius: 1,
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
                 ),
               ],
             ),
             child: Center(
               child: Row(
                 children: [
-                  Image.asset(
-                    "assets/images/${isSwitchOn ? 'semprot' : 'nonaktif-spray'}.png",
-                    width: 50,
-                    fit: BoxFit.cover,
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: isSwitchOn
+                          ? const Color(0xFFBFFA01).withValues(alpha: 0.16)
+                          : const Color(0xFFF87171).withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Center(
+                      child: IqacsIcon(
+                        IqacsIconType.pump,
+                        size: 22,
+                        color: isSwitchOn
+                            ? const Color(0xFFBFFA01)
+                            : const Color(0xFFFCA5A5),
+                      ),
+                    ),
                   ),
                   const Gap(10),
                   Expanded(

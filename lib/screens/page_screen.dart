@@ -6,6 +6,7 @@ import 'package:iqacs/screens/home_screen.dart';
 import 'package:iqacs/screens/profile_screen.dart';
 import 'package:iqacs/screens/report_screen.dart';
 import 'package:iqacs/screens/scanner_screen.dart';
+import 'package:iqacs/widgets/auth_widgets.dart';
 import 'package:iqacs/widgets/custom_button_nav.dart';
 
 class PageScreen extends ConsumerWidget {
@@ -20,7 +21,7 @@ class PageScreen extends ConsumerWidget {
         statusBarIconBrightness: Brightness.dark,
         statusBarBrightness: Brightness.dark));
     return const Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AuthPalette.canvas,
       body: SafeArea(child: MainContent()),
       bottomNavigationBar: CustomBottomNavigationBarWidget(),
     );
@@ -43,6 +44,14 @@ class MainContent extends ConsumerWidget {
     return PageView(
       controller: pageController,
       onPageChanged: (index) {
+        final target = ref.read(programmaticNavTargetProvider);
+        if (target != null) {
+          if (index == target) {
+            ref.read(programmaticNavTargetProvider.notifier).state = null;
+          }
+          // Ignore intermediate pages crossed during a direct tap jump (e.g. menu 1 -> menu 4).
+          return;
+        }
         ref.read(selectedIndexProvider.notifier).state = index;
       },
       children: pages,

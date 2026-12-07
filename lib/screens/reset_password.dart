@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:iqacs/functions/snackbar_func.dart';
 import 'package:iqacs/providers/check_otp_provider.dart';
 import 'package:iqacs/providers/forgot_password_provider.dart';
 import 'package:iqacs/screens/login_screen.dart';
+import 'package:iqacs/widgets/auth_widgets.dart';
 
 class ResetPassword extends ConsumerStatefulWidget {
   final String noTelfon;
+
   const ResetPassword({super.key, required this.noTelfon});
 
   @override
@@ -19,181 +19,135 @@ class ResetPasswordState extends ConsumerState<ResetPassword> {
   final TextEditingController _newPasswordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
       TextEditingController();
+  bool _obscureNew = true;
+  bool _obscureConfirm = true;
+
+  @override
+  void dispose() {
+    _newPasswordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitReset() async {
+    FocusScope.of(context).unfocus();
+    final password = _newPasswordController.text;
+    final confirmPassword = _confirmPasswordController.text;
+
+    if (password.isEmpty || confirmPassword.isEmpty) {
+      showErrorSnackbar(
+          context, 'Password baru dan konfirmasi tidak boleh kosong.');
+      return;
+    }
+
+    if (password != confirmPassword) {
+      showErrorSnackbar(context, 'Konfirmasi password tidak cocok!');
+      return;
+    }
+
+    ref.read(loadingProvider.notifier).state = true;
+
+    try {
+      final params = ParamsResetPassword(
+        noTelfon: widget.noTelfon,
+        password: password,
+        confirmPassword: confirmPassword,
+      );
+      logger.d('Memulai reset password dengan params: $params');
+      ref.invalidate(resetPasswordProvider(params));
+      final responseServer =
+          await ref.read(resetPasswordProvider(params).future);
+      logger.d(
+          'Respons dari server: ${responseServer.message}, Status: ${responseServer.status}');
+
+      if (!mounted) return;
+      if (responseServer.status == 'success') {
+        showSuccessSnackbar(context, responseServer.message);
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) {
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const LoginScreen(title: 'Login | IQACS'),
+              ),
+              (route) => false,
+            );
+          }
+        });
+      } else {
+        showErrorSnackbar(context, responseServer.message);
+      }
+    } catch (e, stackTrace) {
+      logger.d('Terjadi kesalahan selama reset password: $e');
+      logger.d('Stack trace: $stackTrace');
+      if (mounted) {
+        showErrorSnackbar(context, 'Terjadi kesalahan: $e');
+      }
+    } finally {
+      if (mounted) {
+        ref.read(loadingProvider.notifier).state = false;
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Image(
-                image: const AssetImage("assets/icons/newpassword.png"),
-                width: MediaQuery.of(context).size.width,
-                fit: BoxFit.cover,
-              ),
-              const Gap(10.0),
-              Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Text(
-                  "Reset\nPassword?",
-                  style: GoogleFonts.poppins(
-                      fontSize: 38.0, fontWeight: FontWeight.w500),
-                ),
-              ),
-              const Gap(10.0),
-              Padding(
-                padding: const EdgeInsets.only(left: 24.0, right: 24.0),
-                child: TextField(
-                  controller: _newPasswordController,
-                  keyboardType: TextInputType.text,
-                  style: GoogleFonts.poppins(
-                      color: Colors.black,
-                      fontWeight: FontWeight.normal,
-                      fontSize: 20),
-                  decoration: InputDecoration(
-                    hintText: "New password",
-                    hintStyle:
-                        GoogleFonts.poppins(color: const Color(0xFF6C798F)),
-                    enabledBorder: const UnderlineInputBorder(
-                      borderSide: BorderSide(width: 2, color: Colors.black),
-                    ),
-                    focusedBorder: const UnderlineInputBorder(
-                      borderSide:
-                          BorderSide(width: 2, color: Color(0xFFDFE1E5)),
-                    ),
-                  ),
-                ),
-              ),
-              const Gap(14.0),
-              Padding(
-                padding: const EdgeInsets.only(left: 24.0, right: 24.0),
-                child: TextField(
-                  controller: _confirmPasswordController,
-                  keyboardType: TextInputType.text,
-                  style: GoogleFonts.poppins(
-                      color: Colors.black,
-                      fontWeight: FontWeight.normal,
-                      fontSize: 20),
-                  decoration: InputDecoration(
-                    hintText: "Confirm password",
-                    hintStyle:
-                        GoogleFonts.poppins(color: const Color(0xFF6C798F)),
-                    enabledBorder: const UnderlineInputBorder(
-                      borderSide: BorderSide(width: 2, color: Colors.black),
-                    ),
-                    focusedBorder: const UnderlineInputBorder(
-                      borderSide:
-                          BorderSide(width: 2, color: Color(0xFFDFE1E5)),
-                    ),
-                  ),
-                ),
-              ),
-              const Gap(14.0),
-              Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                      onPressed: () async {
-                        final password = _newPasswordController.text;
-                        final confirmPassword = _confirmPasswordController.text;
+    final isLoading = ref.watch(loadingProvider);
 
-                        ref.read(loadingProvider.notifier).state = true;
-
-                        try {
-                          final params = ParamsResetPassword(
-                            noTelfon: widget.noTelfon,
-                            password: password,
-                            confirmPassword: confirmPassword,
-                          );
-                          logger.d(
-                              'Memulai reset password dengan params: $params');
-                          final responseServer = await ref
-                              .read(resetPasswordProvider(params).future);
-                          logger.d(
-                              'Respons dari server: ${responseServer.message}, Status: ${responseServer.status}');
-                          if (context.mounted) {
-                            if (responseServer.message ==
-                                'Konfirmasi password tidak cocok!') {
-                              showErrorSnackbar(
-                                  context, responseServer.message);
-                            } else if (responseServer.status == 'success') {
-                              showSuccessSnackbar(
-                                  context, responseServer.message);
-                              Future.delayed(const Duration(seconds: 2), () {
-                                if (context.mounted) {
-                                  Navigator.push(context,
-                                      MaterialPageRoute(builder: (context) {
-                                    return const LoginScreen(title: 'Login');
-                                  }));
-                                }
-                              });
-                            } else if (password.isEmpty ||
-                                confirmPassword.isEmpty) {
-                              showErrorSnackbar(
-                                  context, 'Salah satu input masih kosong!');
-                            } else {
-                              showErrorSnackbar(
-                                  context, responseServer.message);
-                            }
-                          }
-                        } catch (e, stackTrace) {
-                          logger
-                              .d('Terjadi kesalahan selama reset password: $e');
-                          logger.d('Stack trace: $stackTrace');
-                          if (context.mounted) {
-                            showErrorSnackbar(
-                                context, 'Terjadi kesalahan: ${e.toString()}');
-                          }
-                        } finally {
-                          ref.read(loadingProvider.notifier).state = false;
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.black,
-                        foregroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
-                        fixedSize: const Size.fromHeight(60),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                      ),
-                      label: Consumer(builder: (context, ref, child) {
-                        final isLoading = ref.watch(loadingProvider);
-                        return isLoading
-                            ? const Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2,
-                                  ),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    "Menyimpan...",
-                                    style: TextStyle(color: Colors.white),
-                                  ),
-                                ],
-                              )
-                            : Text(
-                                "Simpan Perubahan",
-                                style: GoogleFonts.poppins(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              );
-                      })),
-                ),
-              ),
-            ],
+    return AuthRecoveryScaffold(
+      step: 3,
+      icon: Icons.lock_reset_rounded,
+      heading: 'Buat Password Baru',
+      subtitle:
+          'Atur password baru untuk akun ${widget.noTelfon} agar dapat masuk kembali.',
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const AuthFieldLabel(label: 'Password Baru'),
+          const SizedBox(height: 8),
+          AuthTextField(
+            controller: _newPasswordController,
+            hintText: 'Masukkan password baru',
+            keyboardType: TextInputType.visiblePassword,
+            textInputAction: TextInputAction.next,
+            obscureText: _obscureNew,
+            prefixIcon: Icons.lock_outline_rounded,
+            suffixIcon: _obscureNew
+                ? Icons.visibility_off_outlined
+                : Icons.visibility_outlined,
+            suffixLabel:
+                _obscureNew ? 'Tampilkan password' : 'Sembunyikan password',
+            onSuffixTap: () => setState(() => _obscureNew = !_obscureNew),
           ),
-        ),
+          const SizedBox(height: 18),
+          const AuthFieldLabel(label: 'Konfirmasi Password'),
+          const SizedBox(height: 8),
+          AuthTextField(
+            controller: _confirmPasswordController,
+            hintText: 'Ulangi password baru',
+            keyboardType: TextInputType.visiblePassword,
+            textInputAction: TextInputAction.done,
+            obscureText: _obscureConfirm,
+            prefixIcon: Icons.lock_outline_rounded,
+            suffixIcon: _obscureConfirm
+                ? Icons.visibility_off_outlined
+                : Icons.visibility_outlined,
+            suffixLabel:
+                _obscureConfirm ? 'Tampilkan password' : 'Sembunyikan password',
+            onSuffixTap: () =>
+                setState(() => _obscureConfirm = !_obscureConfirm),
+            onSubmitted: (_) {
+              if (!isLoading) _submitReset();
+            },
+          ),
+          const SizedBox(height: 28),
+          AuthSubmitButton(
+            label: 'Simpan Perubahan',
+            loadingLabel: 'Menyimpan...',
+            isLoading: isLoading,
+            onTap: _submitReset,
+          ),
+        ],
       ),
     );
   }

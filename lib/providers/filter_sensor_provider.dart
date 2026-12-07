@@ -19,8 +19,13 @@ final pumpApiProvider = Provider((ref) => PumpApiService(ref));
 final logger = Logger();
 
 final dioProvider = Provider((ref) {
-  final dio = Dio();
-  dio.options.responseType = ResponseType.json;
+  final dio = Dio(
+    BaseOptions(
+      responseType: ResponseType.json,
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 10),
+    ),
+  );
   return dio;
 });
 

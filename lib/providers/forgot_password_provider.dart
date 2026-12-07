@@ -11,7 +11,7 @@ final logger = Logger();
 final loadingProvider = StateProvider<bool>((ref) => false);
 
 final forgotPasswordProvider =
-    FutureProvider.family<ForgotPassword, String>((ref, noTelfon) async {
+    FutureProvider.autoDispose.family<ForgotPassword, String>((ref, noTelfon) async {
   final dio = ref.watch(dioProviderConstant);
 
   try {

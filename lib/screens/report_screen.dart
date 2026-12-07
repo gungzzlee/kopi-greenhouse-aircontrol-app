@@ -329,7 +329,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                                             stops: const [0.2, 0.5],
                                             colors: [
                                               const Color(0xFF4C5BBB)
-                                                  .withOpacity(0.2),
+                                                  .withValues(alpha: 0.2),
                                               Colors.transparent,
                                             ],
                                             begin: Alignment.topCenter,
@@ -346,7 +346,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                                         gradient: LinearGradient(
                                           stops: const [0.2, 0.5],
                                           colors: [
-                                            Colors.red.withOpacity(0.2),
+                                            Colors.red.withValues(alpha: 0.2),
                                             Colors.transparent,
                                           ],
                                           begin: Alignment.topCenter,
@@ -453,7 +453,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                                       padding: const EdgeInsets.all(20.0),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFF4C5BBB)
-                                            .withOpacity(0.6),
+                                            .withValues(alpha: 0.6),
                                         borderRadius: const BorderRadius.all(
                                             Radius.circular(10.0)),
                                       ),
@@ -540,7 +540,8 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                                           const EdgeInsets.only(bottom: 8.0),
                                       padding: const EdgeInsets.all(20.0),
                                       decoration: BoxDecoration(
-                                        color: Colors.red.withOpacity(0.6),
+                                        color:
+                                            Colors.red.withValues(alpha: 0.6),
                                         borderRadius: const BorderRadius.all(
                                             Radius.circular(10.0)),
                                       ),

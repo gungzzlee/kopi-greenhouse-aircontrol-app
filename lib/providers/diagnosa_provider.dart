@@ -29,10 +29,11 @@ final predictProvider =
       data: FormData.fromMap({
         'image': await MultipartFile.fromFile(
           imageFile.path,
-          filename: 'profile_picture_$idPengguna.jpg',
+          filename: 'diagnosa_$idPengguna.jpg',
         ),
       }),
       options: Options(
+        receiveTimeout: const Duration(seconds: 60),
         headers: {
           'Authorization': 'Bearer $token',
         },
@@ -92,6 +93,9 @@ final getResultDataDiagnosaProvider =
     case 'terbaru':
       url = '${ApiConstants.getDataPredict}/terbaru';
       break;
+    case 'terbaru_list':
+      url = '${ApiConstants.getDataPredict}/recent?limit=5';
+      break;
     case 'recent':
       url = '${ApiConstants.getDataPredict}/recent';
       break;
@@ -123,6 +127,7 @@ final getResultDataDiagnosaProvider =
     final response = await dio.get(
       url,
       options: Options(
+        receiveTimeout: const Duration(seconds: 60),
         headers: {
           'Authorization': 'Bearer $token',
         },
@@ -138,10 +143,29 @@ final getResultDataDiagnosaProvider =
 
     if (response.statusCode == 200 || response.statusCode == 302) {
       logger.d('Response data: ${response.data}');
+      final body = response.data;
+      if (body is! Map<String, dynamic>) {
+        return ErrorResponsePredict(
+          status: 'error',
+          message: 'Format respons tidak dikenal',
+        );
+      }
       if (type == 'terbaru') {
-        return SuccessResponsePredict.fromJson(response.data);
+        if (body['data'] is! Map<String, dynamic>) {
+          return ErrorResponsePredict(
+            status: 'error',
+            message: 'Data diagnosa belum tersedia',
+          );
+        }
+        return SuccessResponsePredict.fromJson(body);
       } else {
-        return SuccessListResponsePredict.fromJson(response.data);
+        if (body['data'] is! List) {
+          return SuccessListResponsePredict(
+            status: body['status']?.toString() ?? 'success',
+            data: const [],
+          );
+        }
+        return SuccessListResponsePredict.fromJson(body);
       }
     }
     return ErrorResponsePredict(
@@ -150,11 +174,12 @@ final getResultDataDiagnosaProvider =
     );
   } on DioException catch (e) {
     logger.e('Dio Error occurred: $e');
+    final respData = e.response?.data;
+    final serverMessage =
+        respData is Map ? respData['message']?.toString() : null;
     return ErrorResponsePredict(
       status: 'error',
-      message: e.response?.data['message'] ??
-          e.message ??
-          'Terjadi kesalahan jaringan',
+      message: serverMessage ?? e.message ?? 'Terjadi kesalahan jaringan',
     );
   } catch (e) {
     logger.e('Unexpected error occurred: $e');
@@ -181,6 +206,7 @@ final getDetailDataDiagnosa =
     final response = await dio.get(
       url,
       options: Options(
+        receiveTimeout: const Duration(seconds: 60),
         headers: {
           'Authorization': 'Bearer $token',
         },
@@ -204,11 +230,12 @@ final getDetailDataDiagnosa =
     );
   } on DioException catch (e) {
     logger.e('Dio Error occurred: $e');
+    final respData = e.response?.data;
+    final serverMessage =
+        respData is Map ? respData['message']?.toString() : null;
     return ErrorResponsePredict(
       status: 'error',
-      message: e.response?.data['message'] ??
-          e.message ??
-          'Terjadi kesalahan jaringan',
+      message: serverMessage ?? e.message ?? 'Terjadi kesalahan jaringan',
     );
   } catch (e) {
     logger.e('Unexpected error occurred: $e');

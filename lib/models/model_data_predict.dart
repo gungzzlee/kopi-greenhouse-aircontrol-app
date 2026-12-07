@@ -33,16 +33,30 @@ class DataPredict {
     required this.updatedAt,
   });
 
+  static int _asInt(dynamic value, [int fallback = 0]) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? fallback;
+    return fallback;
+  }
+
+  static DateTime _asDateTime(dynamic value) {
+    if (value is String && value.isNotEmpty) {
+      return DateTime.tryParse(value) ?? DateTime.now();
+    }
+    return DateTime.now();
+  }
+
   factory DataPredict.fromJson(Map<String, dynamic> json) {
     return DataPredict(
-      id: json['id'],
-      idUser: json['id_user'],
-      file: json['file'],
-      diagnosa: json['diagnosa'],
-      keakuratan: json['keakuratan'],
-      deskripsi: json['deskripsi'],
-      createdAt: DateTime.parse(json['created_at']),
-      updatedAt: DateTime.parse(json['updated_at']),
+      id: _asInt(json['id']),
+      idUser: _asInt(json['id_user']),
+      file: json['file']?.toString() ?? '',
+      diagnosa: json['diagnosa']?.toString() ?? '',
+      keakuratan: json['keakuratan']?.toString() ?? '0',
+      deskripsi: json['deskripsi']?.toString(),
+      createdAt: _asDateTime(json['created_at']),
+      updatedAt: _asDateTime(json['updated_at']),
     );
   }
 

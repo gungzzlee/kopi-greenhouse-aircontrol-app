@@ -449,7 +449,7 @@ Semua endpoint menggunakan base URL yang dikonfigurasi di `lib/constants/api_con
 
 ```bash
 # Clone repositori
-git clone https://github.com/agungkurniawanid/kopi-greenhouse-aircontrol-app.git
+git clone https://github.com/gungzzlee/kopi-greenhouse-aircontrol-app.git
 cd kopi-greenhouse-aircontrol-app
 
 # Install dependensi
@@ -473,7 +473,7 @@ flutter run
 
 ---
 
-## Panduan Build
+## Build Guide
 
 ```bash
 # Generate launcher icons
@@ -488,6 +488,41 @@ flutter build apk --release
 # Build App Bundle (Play Store)
 flutter build appbundle --release
 ```
+
+---
+
+## 🎥 Video Demo (YouTube)
+
+Lihat demonstrasi lengkap aplikasi **IQACS** (monitoring sensor IoT, kontrol sprayer, dan deteksi penyakit daun kopi berbasis AI) pada video berikut:
+
+[![Tonton Video Demo di YouTube](https://img.shields.io/badge/YouTube-Tonton%20Video%20Demo-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=GANTI_DENGAN_ID_VIDEO_ANDA)
+
+> *Catatan: Ganti `GANTI_DENGAN_ID_VIDEO_ANDA` dengan ID atau tautan video YouTube demo aplikasi Anda.*
+
+---
+
+## 📸 Preview / Screenshot Aplikasi
+
+| Splash & Onboarding | Dashboard (Home) | AI Leaf Scanner |
+| :---: | :---: | :---: |
+| ![Splash & Onboarding](assets/images/onboarding/onboarding1.png) | *Tambahkan screenshot Home* | *Tambahkan screenshot Scanner* |
+
+| Hasil Diagnosa AI | Riwayat & Analitik | Laporan & Grafik |
+| :---: | :---: | :---: |
+| *Tambahkan screenshot Hasil* | *Tambahkan screenshot Analitik* | *Tambahkan screenshot Laporan* |
+
+> *Tips: Simpan file screenshot ke folder `docs/screenshots/` (misalnya `home.png`, `scanner.png`, `report.png`) lalu perbarui path gambar pada tabel di atas.*
+
+---
+
+## 📄 Lisensi (License)
+
+Proyek ini dilisensikan di bawah **Custom Non-Commercial License with Attribution** — lihat file [LICENSE](LICENSE) untuk detail lengkapnya.
+
+- **Hak Cipta:** Copyright © 2026 **Agung Kurniawan**
+- **Penggunaan Non-Komersial:** Diperbolehkan untuk penggunaan pribadi, edukasi, portofolio, atau referensi. Penggunaan komersial tanpa izin tertulis dari pemegang hak cipta tidak diperbolehkan.
+- **Atribusi Wajib:** Setiap penggunaan, referensi, atau adaptasi wajib menyertakan atribusi kepada penulis asli beserta tautan ke repositori:
+  `https://github.com/gungzzlee/kopi-greenhouse-aircontrol-app`
 
 ---
 

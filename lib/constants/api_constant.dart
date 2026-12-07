@@ -1,5 +1,5 @@
 class ApiConstants {
-  static const String baseUrl = 'http://192.168.1.3:8000';
+  static const String baseUrl = 'http://192.168.1.6:8000';
   static const String loginEndpoint = '$baseUrl/api/login';
   static const String logoutEndpoint = '$baseUrl/api/logout';
   static const String loginTokenEndpoint = '$baseUrl/api/check-token';

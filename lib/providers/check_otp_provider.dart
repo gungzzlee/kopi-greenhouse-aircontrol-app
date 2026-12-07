@@ -41,7 +41,7 @@ class TimerNotifier extends StateNotifier<int> {
 }
 
 final checkOtpProvider =
-    FutureProvider.family<ForgotPassword, Map<String, String>>(
+    FutureProvider.autoDispose.family<ForgotPassword, Map<String, String>>(
         (ref, params) async {
   final dio = ref.watch(dioProviderConstant);
   final noTelfon = params['no_telfon'];
@@ -100,7 +100,7 @@ final checkOtpProvider =
 });
 
 final resendOtpProvider =
-    FutureProvider.family<ForgotPassword, String>((ref, noTelfon) async {
+    FutureProvider.autoDispose.family<ForgotPassword, String>((ref, noTelfon) async {
   final dio = ref.watch(dioProviderConstant);
 
   try {
@@ -159,7 +159,7 @@ class ParamsResetPassword {
 }
 
 final resetPasswordProvider =
-    FutureProvider.family<ForgotPassword, ParamsResetPassword>(
+    FutureProvider.autoDispose.family<ForgotPassword, ParamsResetPassword>(
         (ref, params) async {
   final dio = ref.watch(dioProviderConstant);
 
